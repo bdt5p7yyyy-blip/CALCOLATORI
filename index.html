@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="format-detection" content="telephone=no" />
-<meta name="theme-color" content="#0b1220" />
+<meta name="theme-color" content="#1b2638" />
 <meta name="apple-mobile-web-app-title" content="Calcolatori" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <link rel="manifest" href="manifest.webmanifest" />
@@ -90,7 +90,7 @@
     border-radius: 10px; background: #0f172a; color: #f1f5f9; appearance: none;
   }
   select { background-image: none; }
-  select option { color: #f1f5f9; background: #0f172a; }
+  select option { color: #f1f5f9; background: #1b2638; }
   input:focus, select:focus { outline: 2px solid #3b82f6; border-color: #3b82f6; }
   input::placeholder { color: #64748b; }
   .results { margin-top: 14px; display: grid; gap: 8px; }
@@ -239,9 +239,9 @@
   }
 
   /* ===== Restyling: un solo accento, superfici sobrie, numeri tabulari ===== */
-  :root { --acc: #38bdf8; --bg: #0a0f1a; --surf: #111a2b; --line: #1f2c42; --mut: #8b9bb4; background: var(--bg); }
+  :root { --acc: #38bdf8; --bg: #1b2638; --surf: #27364e; --line: #3b4c68; --mut: #aebcd3; color: #f1f5f9; background: var(--bg); }
   body { background: var(--bg); font-variant-numeric: tabular-nums; }
-  header { background: linear-gradient(180deg, #050a14, var(--bg)); padding-bottom: 12px; }
+  header { background: linear-gradient(180deg, #131c2c, var(--bg)); padding-bottom: 12px; }
   header h1 { font-size: 18px; font-weight: 800; letter-spacing: .2px; }
   nav { background: var(--bg); border-bottom: 1px solid var(--line); }
   .groups { background: var(--bg); }
@@ -1154,7 +1154,7 @@ function drawFxChart(cedoneVal, nom, costoEur, S0, f, mesi, svalImp, plImp) {
     : "";
 
   $("fxChart").innerHTML =
-    '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;background:#1e293b;border:1px solid #334155;border-radius:12px;margin-top:10px">' +
+    '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;background:var(--surf);border:1px solid var(--line);border-radius:12px;margin-top:10px">' +
     '<text x="' + (W / 2) + '" y="' + (T - 10) + '" font-size="15" font-weight="700" fill="#f1f5f9" text-anchor="middle">P/L totale (capitale + cedole) a ' + nf(mesi, 1) + ' mesi — scenari di svalutazione annua</text>' +
     g + zero + mark +
     '<path d="' + line + '" fill="none" stroke="#f8fafc" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>' + dots +
