@@ -250,9 +250,6 @@
   .tabs button { color: var(--mut); opacity: 1; font-weight: 600; }
   .tabs button.active { color: #fff; border-bottom-color: var(--acc); }
   #strat.simple .adv { display: none; }
-  textarea { width: 100%; padding: 12px 11px; font-size: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: #f1f5f9; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; resize: vertical; }
-  textarea:focus { outline: none; border-color: var(--acc); box-shadow: 0 0 0 3px rgba(56,189,248,0.22); }
-  textarea::placeholder { color: #64748b; }
   a { color: var(--acc); }
   main { padding: 16px 14px 28px; }
   h2 { font-size: 16px; font-weight: 800; letter-spacing: .2px; margin-bottom: 12px; }
@@ -299,7 +296,6 @@
     <button data-group="cw" data-tab="ivs">IV implicita</button>
     <button data-group="cw" data-tab="costo">Costo annuo</button>
     <button data-group="cop" data-tab="hedge">Hedge</button>
-    <button data-group="cop" data-tab="beta">Beta</button>
     <button data-group="cop" data-tab="sigs">Scala Σ</button>
     <button data-group="cop" data-tab="buco">Riacquisto</button>
     <button data-group="bond" data-tab="bond">Obbligazioni</button>
@@ -417,22 +413,6 @@
     <b>QUANDO LA PARITÀ È ESPRESSA IN DECIMALI</b> (KID: «1 CW = 0,1 azione», oppure multiplo 0,001 dell'indice, oppure CW su cambio col foglietto in «unità per warrant») → INSERISCI IL RECIPROCO: P = 1 ÷ 0,1 = 10 · P = 1 ÷ 0,001 = 1.000 · P = 1 ÷ (parità del KID di cambio).
   </div>
 
-</section>
-
-<!-- ================= BETA ================= -->
-<section id="beta">
-  <h2>Beta — azione vs indice (copertura maggiorata)</h2>
-  <div class="grid">
-    <div class="full"><label for="bdTxt">Chiusure storiche: una riga per giorno, «azione indice» (anche con la data davanti)</label>
-      <textarea id="bdTxt" rows="7" placeholder="es.&#10;2025-01-02;152,30;21450,5&#10;2025-01-03;153,10;21510,2&#10;oppure solo: 152.30 21450.5"></textarea></div>
-    <div class="full"><label for="bdOrd">Ordine delle righe</label><select id="bdOrd">
-      <option value="old">dal più vecchio al più recente</option>
-      <option value="new">dal più recente al più vecchio</option></select></div>
-    <div><label for="bdX">Valore della posizione sull'azione (€)</label><input id="bdX" type="number" inputmode="decimal" placeholder="es. 10000" /></div>
-    <div><label for="bdUse">Beta da usare (vuoto = calcolato)</label><input id="bdUse" type="number" inputmode="decimal" step="0.01" placeholder="es. 1.3" /></div>
-  </div>
-  <button class="btn" onclick="calcBeta()">Calcola beta</button>
-  <div class="results" id="bdOut"></div>
 </section>
 
 <!-- ================= RIACQUISTO NEL BUCO ================= -->
@@ -1498,65 +1478,6 @@ function calcSigs() {
 }
 
 
-/* ---------- Beta azione vs indice ---------- */
-function bdNum(t) {                              // numero in formato italiano o inglese; le date e il testo non sono numeri
-  t = t.trim();
-  if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(t)) return parseFloat(t.replace(/\./g, "").replace(",", "."));
-  if (/^-?\d+([.,]\d+)?$/.test(t)) return parseFloat(t.replace(",", "."));
-  return NaN;
-}
-function bdParse(txt) {
-  const a = [], b = [];
-  txt.split(/\r?\n/).forEach(function(line) {
-    line = line.trim(); if (!line) return;
-    const parts = /[;\t]/.test(line) ? line.split(/[;\t]+/) : (/\s/.test(line) ? line.split(/\s+/) : line.split(","));
-    const n = parts.map(bdNum).filter(function(x) { return !isNaN(x); });
-    if (n.length >= 2) { a.push(n[n.length - 2]); b.push(n[n.length - 1]); }
-  });
-  return { a: a, b: b };
-}
-function bdBeta(ra, rb) {
-  const n = ra.length, ma = ra.reduce(function(x, y) { return x + y; }, 0) / n, mb = rb.reduce(function(x, y) { return x + y; }, 0) / n;
-  let cov = 0, va = 0, vb = 0;
-  for (let i = 0; i < n; i++) { cov += (ra[i] - ma) * (rb[i] - mb); va += (ra[i] - ma) * (ra[i] - ma); vb += (rb[i] - mb) * (rb[i] - mb); }
-  return { beta: cov / vb, corr: cov / Math.sqrt(va * vb) };
-}
-var BD_LAST = null;
-function calcBeta() {
-  const d = bdParse($("bdTxt").value);
-  if (d.a.length < 31) return void ($("bdOut").innerHTML = err("Servono almeno 31 righe con due prezzi (azione e indice); ne ho lette " + d.a.length + "."));
-  if ($("bdOrd").value === "new") { d.a.reverse(); d.b.reverse(); }
-  if (d.a.some(function(x) { return x <= 0; }) || d.b.some(function(x) { return x <= 0; }))
-    return void ($("bdOut").innerHTML = err("Ci sono prezzi zero o negativi: controlla i dati."));
-  const ra = [], rb = [];
-  for (let i = 1; i < d.a.length; i++) { ra.push(d.a[i] / d.a[i - 1] - 1); rb.push(d.b[i] / d.b[i - 1] - 1); }
-  const t = bdBeta(ra, rb), n = ra.length;
-  let out = '<div class="card cardHero"><span class="k">Beta (rendimenti giornalieri)</span><span class="v">' + nf(t.beta, 2) + '</span></div>' +
-    card("R² (quanto l'indice spiega l'azione)", nf(t.corr * t.corr * 100, 0) + " %", t.corr * t.corr >= 0.5 ? "pos" : "neg") +
-    card("Correlazione", nf(t.corr, 2), "neutral") +
-    card("Rendimenti usati", String(n) + (n < 120 ? " (pochi: meglio almeno 120)" : ""), "neutral");
-  if (n >= 150) {
-    const r6 = bdBeta(ra.slice(-126), rb.slice(-126));
-    out += card("Beta ultimi ~6 mesi", nf(r6.beta, 2), "neutral");
-  }
-  out += card("Beta rettificato (0,67 β + 0,33)", nf(0.67 * t.beta + 0.33, 2), "neutral");
-  if (t.corr < 0.5) out += card("⚠️ R² basso", "l'indice spiega poco l'azione: la copertura con le sole put sull'indice resterà imprecisa", "neg");
-  const X = num("bdX"), manuale = num("bdUse"), B = isNaN(manuale) || manuale <= 0 ? t.beta : manuale;
-  BD_LAST = null;
-  if (!isNaN(X) && X > 0 && B > 0) {
-    const eq = X * B;
-    BD_LAST = eq;
-    out += card("Da proteggere sull'indice (X × β" + (B === t.beta ? "" : " manuale") + ")", nf(eq, 0) + " €", "pos") +
-      '<button class="btn ghost" onclick="betaToHedge()">➡️ Porta in Hedge</button>';
-  }
-  $("bdOut").innerHTML = out;
-}
-function betaToHedge() {
-  if (BD_LAST === null) return;
-  $("hX").value = String(Math.round(BD_LAST));
-  inSave(); updDist(); showTab("hedge"); window.scrollTo(0, 0);
-}
-
 /* ---------- Backup: esporta / importa i dati salvati sul dispositivo ---------- */
 const BK_KEYS = ["calcFxV1", "calcInputsV1", "calcStratAdv"];
 function bkExport() {
@@ -1591,8 +1512,8 @@ function bkImport(inp) {
 
 
 /* ---------- Campi salvati: Hedge, Scala Σ, Riacquisto, Strategia, IV, Costo restano come li hai lasciati ---------- */
-const IN_SECS = ["hedge", "beta", "sigs", "buco", "strat", "ivs", "costo"];
-function inFields() { return Array.from(document.querySelectorAll(IN_SECS.map(s => "#" + s + " input[id]:not([type=checkbox]), #" + s + " select[id], #" + s + " textarea[id]").join(","))); }
+const IN_SECS = ["hedge", "sigs", "buco", "strat", "ivs", "costo"];
+function inFields() { return Array.from(document.querySelectorAll(IN_SECS.map(s => "#" + s + " input[id]:not([type=checkbox]), #" + s + " select[id]").join(","))); }
 function inSave() {
   const o = {}; inFields().forEach(e => { o[e.id] = e.value; }); lsSet("calcInputsV1", o);
 }
