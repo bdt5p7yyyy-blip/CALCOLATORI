@@ -64,6 +64,8 @@
     font-size: 13px; color: #cbd5e1; gap: 8px 12px; flex-wrap: wrap; align-items: center;
   }
   .fxbar.on { display: block; }
+  .fxbar.warn { border-color: #f87171 !important; background: rgba(248,113,113,0.12) !important; }
+  .fxbar.warn .fxsum, .fxbar.warn .info { color: #fca5a5 !important; }
   .fxsum { width: 100%; text-align: left; background: none; border: none; color: #93c5fd; font-size: 13px; font-weight: 700; cursor: pointer; padding: 2px 0; }
   .fxsum::after { content: "  ✎ modifica"; color: #64748b; font-weight: 600; }
   .fxbar.open .fxsum::after { content: "  ▲ chiudi"; }
@@ -247,6 +249,7 @@
   .groups button.active[data-group] { --g: var(--acc); background: rgba(56,189,248,0.08); }
   .tabs button { color: var(--mut); opacity: 1; font-weight: 600; }
   .tabs button.active { color: #fff; border-bottom-color: var(--acc); }
+  #strat.simple .adv { display: none; }
   a { color: var(--acc); }
   main { padding: 16px 14px 28px; }
   h2 { font-size: 16px; font-weight: 800; letter-spacing: .2px; margin-bottom: 12px; }
@@ -348,17 +351,18 @@
 </section>
 
 <!-- ================= STRATEGIA ================= -->
-<section id="strat">
+<section id="strat" class="simple">
   <h2>Strategia fino a 2 gambe — P/L al variare del sottostante</h2>
   <div class="grid">
     <div class="full"><label for="s0">Prezzo attuale del sottostante S₀</label><input id="s0" type="number" inputmode="decimal" placeholder="es. 100" /></div>
+    <div class="full"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="stAdv" style="width:auto" onchange="stratMode()" /> Mostra anche call e vendita (modalità avanzata)</label></div>
 
     <fieldset class="leg" id="leg1Box">
       <legend>Gamba 1<span class="dist" id="l1Dist"></span></legend>
       <div class="grid">
-        <div><label for="l1Tipo">Tipo</label>
+        <div class="adv"><label for="l1Tipo">Tipo</label>
           <select id="l1Tipo"><option value="put">Put</option><option value="call">Call</option></select></div>
-        <div><label for="l1Verso">Verso</label>
+        <div class="adv"><label for="l1Verso">Verso</label>
           <select id="l1Verso"><option value="buy">Acquisto</option><option value="sell">Vendita</option></select></div>
         <div><label for="l1K">Strike K</label><input id="l1K" type="number" inputmode="decimal" placeholder="es. 100" /></div>
         <div><label for="l1Prem">Premio per strum.</label><input id="l1Prem" type="number" inputmode="decimal" placeholder="es. 2.5" /></div>
@@ -370,7 +374,7 @@
     <fieldset class="leg off" id="leg2Box">
       <legend>Gamba 2 (opzionale)<span class="dist" id="l2Dist"></span></legend>
       <div class="grid">
-        <div><label for="l2Tipo">Tipo</label>
+        <div class="adv"><label for="l2Tipo">Tipo</label>
           <select id="l2Tipo"><option value="put">Put</option><option value="call">Call</option></select></div>
         <div><label for="l2Verso">Verso</label>
           <select id="l2Verso"><option value="sell">Vendita</option><option value="buy">Acquisto</option></select></div>
@@ -515,7 +519,6 @@
     <div><label for="cPrem">Premio per strumento (€)</label><input id="cPrem" type="number" inputmode="decimal" placeholder="es. 1.715" /></div>
     <div><label for="cP">Parità P (CW per 1 azione)</label><input id="cP" type="number" inputmode="decimal" placeholder="es. 10" /></div>
     <div><label for="costoS">Prezzo sottostante S (nella valuta del KID)</label><input id="costoS" type="number" inputmode="decimal" placeholder="es. 293.69" /></div>
-  </div>
     <div><label for="cGG">Giorni a scadenza</label><input id="cGG" type="number" inputmode="decimal" placeholder="es. 133" /></div>
     <div class="full"><label for="costoCap">Capitale da coprire (€) — opzionale</label><input id="costoCap" type="number" inputmode="decimal" placeholder="es. 10000" /></div>
   </div>
@@ -649,6 +652,10 @@ function gFxInfo() {
     : isNaN(f) ? "<b>Inserisci il cambio EUR/USD.</b>"
     : "Conversione attiva: premio € × <b>" + nf(f, 4) + "</b> = premio in $ · rimborso $ ÷ " + nf(f, 4) + " = rimborso in €.";
   $("gFxInfo").innerHTML += " Tasso e dividendo valgono per IV implicita e Scala Σ.";
+  const bad = gConv() && (isNaN(f) || f < 0.5 || f > 2);
+  if (gConv() && !isNaN(f) && (f < 0.5 || f > 2)) $("gFxInfo").innerHTML += " <b>Valore insolito per EUR/USD: controlla.</b>";
+  $("fxBar").classList.toggle("warn", !!bad);
+  if (bad && isNaN(f)) $("fxBar").classList.add("open");
   gSummary();
 }
 function gFxSave() {
@@ -663,7 +670,11 @@ function gFxSave() {
   }
   gFxInfo();
 })();
-function fxErr() { return err("Barra valuta: inserisci il cambio EUR/USD (> 0) oppure scegli sottostante in € / CW quanto."); }
+function fxErr() {
+  $("fxBar").classList.add("warn", "open");
+  try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) {}
+  return err("⚠️ Manca il cambio EUR/USD: il sottostante è in $ e il CW non è quanto. Inseriscilo nella barra in alto (si è aperta e evidenziata), oppure scegli sottostante in € / CW quanto.");
+}
 function fxCard(f) {
   return f === 1 ? "" : card("Cambio applicato", "1 € = " + nf(f, 4) + " $" +
     ' <span style="font-weight:400;font-size:11px;opacity:.7">premio € → $ · rimborso $ → €</span>', "neutral");
@@ -1433,6 +1444,18 @@ function calcScala() {
 }
 
 /* ---------- 15b. Scala Sigma: media tra ladder fissa e strike sigma ---------- */
+var SG_LAST = null;
+function scalaToCosto() {
+  if (!SG_LAST) return;
+  const f = SG_LAST.fx;
+  if (isNaN(f)) return void ($("sgOut").insertAdjacentHTML("afterbegin", fxErr()));
+  $("cP").value = "1"; $("costoS").value = String(SG_LAST.S);
+  $("cPrem").value = (SG_LAST.totM / 100 * SG_LAST.S / f).toFixed(6);   // premio in € per 1 azione-equivalente (somma dei 5 put)
+  $("cGG").value = String(SG_LAST.gg);
+  inSave(); showTab("costo"); calcCosto();
+  $("costoOut").insertAdjacentHTML("afterbegin", card("Dati dalla Scala Σ", "somma dei 5 put della scala MEDIA, " + nf(SG_LAST.mesi, 0) + " mesi", "neutral"));
+  window.scrollTo(0, 0);
+}
 function calcSigs() {
   const S = num("sgS"), iv = num("sgIv"), hv = num("sgHv"), mesi = num("sgMesi"), w = num("sgW");
   calcScala();                                            // i gradini fissi bastano con S
@@ -1470,12 +1493,18 @@ function calcSigs() {
     scen += (scen ? " · " : "") + x[0] + "%: <b>" + nf(pay, 1) + "%</b>";
   });
   out += card("Payout scala MEDIA negli scenari (su S)", scen, "neutral");
+  const gg = Math.max(Math.round(mesi * 365 / 12), 1), annuo = totM * 365 / gg;
+  SG_LAST = { S: S, mesi: mesi, gg: gg, totM: totM, fx: gFx() };
+  const hero = '<div class="card cardHero"><span class="k">Riepilogo scala MEDIA · 5 put · ' + nf(mesi, 0) + ' mesi</span><span class="v">' +
+    'costo <b>' + nf(totM, 2) + '% di S</b> ≈ <b>' + nf(annuo, 2) + '% / anno</b>' +
+    '<br><span style="font-size:13px;font-weight:600;color:#8b9bb4">strike: ' + ksM.map(function(k) { return nf(k, d); }).join(" · ") + '</span></span></div>';
+  out = hero + out + '<button class="btn ghost" onclick="scalaToCosto()">➡️ Porta il costo nel Costo annuo</button>';
   $("sgOut").innerHTML = out;
 }
 
 
 /* ---------- Backup: esporta / importa i dati salvati sul dispositivo ---------- */
-const BK_KEYS = ["calcFxV1", "calcInputsV1"];
+const BK_KEYS = ["calcFxV1", "calcInputsV1", "calcStratAdv"];
 function bkExport() {
   const dati = { app: "CALCOLATORI", versione: 1, creato: new Date().toISOString(), chiavi: {} };
   BK_KEYS.forEach(function(k) { try { const v = localStorage.getItem(k); if (v !== null) dati.chiavi[k] = v; } catch (e) {} });
@@ -1509,7 +1538,7 @@ function bkImport(inp) {
 
 /* ---------- Campi salvati: Hedge, Scala Σ, Riacquisto, Strategia, IV, Costo restano come li hai lasciati ---------- */
 const IN_SECS = ["hedge", "sigs", "buco", "strat", "ivs", "costo"];
-function inFields() { return Array.from(document.querySelectorAll(IN_SECS.map(s => "#" + s + " input[id], #" + s + " select[id]").join(","))); }
+function inFields() { return Array.from(document.querySelectorAll(IN_SECS.map(s => "#" + s + " input[id]:not([type=checkbox]), #" + s + " select[id]").join(","))); }
 function inSave() {
   const o = {}; inFields().forEach(e => { o[e.id] = e.value; }); lsSet("calcInputsV1", o);
 }
@@ -1523,7 +1552,14 @@ function inClear() {
   try { localStorage.removeItem("calcInputsV1"); } catch (e) {}
   location.reload();
 }
+function stratMode() {
+  const adv = $("stAdv").checked;
+  $("strat").classList.toggle("simple", !adv);
+  if (!adv) { $("l1Tipo").value = "put"; $("l1Verso").value = "buy"; $("l2Tipo").value = "put"; }   // modalità semplice: solo put acquistate (gamba 2 anche venduta)
+  lsSet("calcStratAdv", adv); inSave(); updDist();
+}
 inRestore();
+$("stAdv").checked = !!lsGet("calcStratAdv", false); stratMode();
 IN_SECS.forEach(s => { const el = $(s); el.addEventListener("input", inSave); el.addEventListener("change", inSave); });
 
 /* ---------- Avvio: ultima tab aperta + funzionamento offline ---------- */

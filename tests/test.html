@@ -25,7 +25,7 @@ I dati salvati dall'app su questo dispositivo vengono messi da parte e ripristin
 {
   const rows = document.getElementById("rows");
   let ok = 0, ko = 0;
-  const KEYS = ["calcFxV1", "calcInputsV1", "calcTabV1", "calcGrpTabV1"];
+  const KEYS = ["calcFxV1", "calcInputsV1", "calcStratAdv", "calcTabV1", "calcGrpTabV1"];
   const saved = {};
   KEYS.forEach(k => { try { saved[k] = localStorage.getItem(k); localStorage.removeItem(k); } catch (e) {} });
   const restore = () => KEYS.forEach(k => { try { saved[k] === null ? localStorage.removeItem(k) : localStorage.setItem(k, saved[k]); } catch (e) {} });
@@ -88,6 +88,21 @@ I dati salvati dall'app su questo dispositivo vengono messi da parte e ripristin
       set(base); set({ sgS: 27600, sgIv: 25, sgHv: 20, sgW: 50, sgMesi: 12 });
       w.calcSigs(); vicino("Somma premi scala media", "sgOut", "sigma · ", 5.09, 0.02);
       riga($("scOut").innerText.indexOf("19.320") >= 0, "Gradini fissi inclusi (−30% = 19.320)", "19.320", $("scOut").innerText.indexOf("19.320") >= 0 ? "presente" : "assente");
+    });
+    prova("Scala → Costo annuo", () => {
+      set(base); set({ sgS: 27600, sgIv: 25, sgHv: 20, sgW: 50, sgMesi: 12 });
+      w.calcSigs(); riga($("sgOut").innerText.indexOf("Riepilogo scala MEDIA") >= 0, "Riepilogo in testa alla scala", "presente", $("sgOut").innerText.indexOf("Riepilogo scala MEDIA") >= 0 ? "presente" : "assente");
+      w.scalaToCosto(); vicino("Costo annuo da scala: % del nozionale", "costoOut", "÷ S — % del nozionale", 5.09, 0.02);
+      vicino("Costo annuo da scala: annualizzato (12 mesi)", "costoOut", "COSTO ANNUALIZZATO", 5.09, 0.02);
+    });
+    prova("Cambio mancante", () => {
+      set({ gCcy: "USD", gQuanto: "no", gFxRate: "", cPrem: 1, cP: 1, costoS: 100, cGG: 30 });
+      w.calcCosto(); riga($("fxBar").classList.contains("warn"), "Barra cambio evidenziata se manca il cambio", "warn", $("fxBar").classList.contains("warn") ? "warn" : "no");
+      set({ gFxRate: 1.15 }); riga(!$("fxBar").classList.contains("warn"), "Avviso sparisce col cambio valido", "no warn", $("fxBar").classList.contains("warn") ? "warn" : "ok");
+    });
+    prova("Strategia semplice", () => {
+      riga(w.getComputedStyle($("l1Tipo").parentElement).display === "none", "Tipo/Verso nascosti in modalità semplice", "nascosti", "ok");
+      riga($("l1Tipo").value === "put" && $("l1Verso").value === "buy", "Gamba 1 = put acquistata", "put/buy", $("l1Tipo").value + "/" + $("l1Verso").value);
     });
     prova("Navigazione", () => {
       w.showTab("scala"); riga(w.document.querySelector("main > section.active").id === "sigs", "Vecchia tab Scala porta a Scala Σ", "sigs", w.document.querySelector("main > section.active").id);
