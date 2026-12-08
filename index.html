@@ -388,9 +388,8 @@
   <button class="btn" onclick="calcStrat()">Calcola strategia</button>
   <div class="results" id="sOut"></div>
   <div class="note">
-    P/L calcolato <b>a scadenza</b> (solo valore intrinseco, valore tempo ignorato). Liquidazione standard max(S−K,0) / max(K−S,0):
-    Parità P = CW per 1 azione (per CW su valute: 1/parità del KID).
-    Lascia N. strumenti vuoto o 0 nella Gamba 2 per non usarla. Con 2 put a strike decrescenti costruisci la "scala difensiva" (put ladder).
+    P/L a scadenza (solo valore intrinseco). <b>Parità P</b>: KID in numeri interi → tal quale (10); KID in decimali → reciproco (1 ÷ 0,1 = 10).
+    Gamba 2 non usata: lascia N. strumenti vuoto o 0.
   </div>
   <button class="btn ghost" onclick="exportPDF()">🖨️ Esporta riassunto in PDF</button>
 </section>
@@ -426,14 +425,6 @@
   </div>
   <button class="btn" onclick="calcBuco()">Calcola riacquisto</button>
   <div class="results" id="bOut"></div>
-  <div class="note">
-    La perdita si copre a prezzo attuale: <b>quote = capitale × perdita% ÷ prezzo attuale</b>, <b>arrotondate per eccesso a quote intere</b> — si copre sempre un filo più, mai meno —
-    e il <b>costo dell'operazione oggi = quote intere × prezzo attuale</b>, cioè i soldi che esci di tasca ora per ripristinare il valore del blocco.
-    Il moltiplicatore 1/(1−n): ogni euro versato a prezzo ribassato, se il prezzo torna alla partenza, vale 1/(1−n) —
-    a −20% diventa 1,25× · a −30% diventa 1,43× · a −45% diventa 1,82×. Il "valore alla pari" è il valore futuro delle quote riacquistate: 2.000 € spesi oggi a −20% valgono 2.500 € al ritorno (extra +500).
-    Senza cash, il recupero richiesto è n/(1−n): −20% → +25% · −30% → +42,9% · −45% → +81,8%.
-    Versare sulla perdita sostituisce il rimbalzo mancante — ma se la caduta continua, la perdita si allarga: regola scritta prima del crollo, non durante.
-  </div>
 </section>
 
 <!-- ================= FRANCHIGIE ================= -->
@@ -505,11 +496,6 @@
   </div>
   <button class="btn" onclick="calcIVS()">Estrai la IV</button>
   <div class="results" id="ivOut"></div>
-  <div class="note">
-    Tutto quello che serve, niente di più: dal <b>KID</b> prendi tipo, strike, parità e data di scadenza; dal <b>broker</b> il prezzo del sottostante e la Lettera del CW.
-    Tasso e dividendo si impostano nella barra mercato in alto (ordini di grandezza da verificare: S&amp;P 500 ~1,3%, Nasdaq-100 ~0,7%, Euro Stoxx 50 ~3%). La IV è la volatilità che rende il premio quotato uguale al valore teorico:
-    confrontala col VXN/VIX — entro 2 punti = prezzo onesto; molto sopra = paura a pagamento extra.
-  </div>
 </section>
 
 <!-- ================= COSTO ANNUALIZZATO ================= -->
@@ -524,12 +510,6 @@
   </div>
   <button class="btn" onclick="calcCosto()">Calcola il costo annualizzato</button>
   <div class="results" id="costoOut"></div>
-  <div class="note">
-    I 4 punti, come nel libro: <b>1)</b> premio × parità → costo per azione-equivalente (KID in numeri interi → tal quale; KID in decimali → reciproco) ·
-    <b>2)</b> allineare le valute (€ × cambio = USD, dalla barra valuta in alto) · <b>3)</b> ÷ S → % del nozionale · <b>4)</b> × 365 ÷ giorni → annualizzato.
-    Sanity: il risultato deve essere plausibile (regola mentale: 3–8% annuo un indice, 10–25% una singola azione tech); se esce 100× o 0,01× la parità è girata — rileggi il KID.
-    Valuta del sottostante, CW quanto e cambio si impostano una volta sola nella <b>barra valuta</b> in cima alla pagina: valgono per tutti i tab dei CW.
-  </div>
 </section>
 
 <!-- ================= CONFRONTO BOND ================= -->
@@ -552,10 +532,6 @@
   </div>
   <button class="btn" onclick="calcCbond()">Confronta i due bond</button>
   <div class="results" id="cbOut"></div>
-  <div class="note">
-    La meccanica del libro <b>Bond: la matematica del prezzo</b>: il prezzo è la somma dei flussi scontati (sconto annuo effettivo, cedola annuale o semestrale, rimborso 100), la duration Macaulay è il baricentro dei flussi, la <b>duration modificata</b> è "quanto % perde il prezzo se i tassi salgono dell'1%", la <b>convessità</b> è la correzione sempre a tuo favore (½·C·Δy²).
-    Confronto onesto tra due bond: mai sulla scadenza, sempre su D* (e C, se il confronto è serio). Zero coupon: duration = durata. E ricorda: le due stime differiscono perché la curva sta sopra la tangente — quella con convessità più alta recupera più punti nei movimenti grossi.
-  </div>
 </section>
 
 
@@ -573,15 +549,6 @@
   <div class="results" id="sgOut"></div>
   <h2 style="font-size:16px;margin-top:20px">Gradini fissi da S a −30%</h2>
   <div class="results" id="scOut"></div>
-  <div class="note">Basta il prezzo S: i gradini compaiono anche senza IV. 
-    I gradini di casa: <b>−2% alla volta fino a −10%</b> (le correzioni brevi), poi <b>−5% fino a −30%</b> (franchigia seria e incendi).
-    Oltre −30% non ha senso: le put profonde costano briciole e la franchigia non cambia — il diluvio lo copre già la trancia ★−30%.
-    Le due righe verdi con ★ sono <b>le franchigie della ladder</b> (−15% e −30%): gli ancoraggi del rinnovo.
-    Strike arrotondati in modo sensato: interi sopra 200, un decimale tra 20 e 200, due decimali sotto 20 — poi è l'emittente che decide i tagli veri del listino.
-  </div>
-  <div class="note" style="color:#f87171;font-size:18px;font-weight:800;line-height:1.5;border-left-color:#f87171">
-    ⚠️ REGOLA DEL CRICCHETTO: se S sale oltre <b>+8%</b> dal livello di strike-setting, compra subito la generazione nuova.
-  </div>
 </section>
 
 </main>
