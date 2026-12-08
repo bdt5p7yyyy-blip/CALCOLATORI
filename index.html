@@ -57,16 +57,6 @@
   .tabs button[hidden] { display: none; }
   .tabs button.active { opacity: 1; color: #f8fafc; border-bottom-color: var(--c, #f8fafc); }
   a { color: #fbbf24; text-decoration: underline; }
-  .tabs button[data-tab="istruzioni"] { --c: #f472b6; }
-  .tabs button[data-tab="strat"]  { --c: #fbbf24; }
-  .tabs button[data-tab="hedge"]  { --c: #4ade80; }
-  .tabs button[data-tab="buco"]   { --c: #a78bfa; }
-  .tabs button[data-tab="fx"]     { --c: #22d3ee; }
-  .tabs button[data-tab="bond"]   { --c: #e2e8f0; }
-  .tabs button[data-tab="ivs"]    { --c: #38bdf8; }
-  .tabs button[data-tab="costo"]  { --c: #fb7185; }
-  .tabs button[data-tab="duco"]   { --c: #14b8a6; }
-  .tabs button[data-tab="sigs"]   { --c: #fda4af; }
   /* barra valuta comune ai tab dei CW */
   .fxbar {
     display: none; margin: 0 0 14px; padding: 10px 12px; border-radius: 12px;
@@ -245,6 +235,44 @@
     #printArea td:first-child, #printArea th:first-child { text-align: left; }
     #printArea .cards div { font-size: 12px; margin: 2px 0; }
   }
+
+  /* ===== Restyling: un solo accento, superfici sobrie, numeri tabulari ===== */
+  :root { --acc: #38bdf8; --bg: #0a0f1a; --surf: #111a2b; --line: #1f2c42; --mut: #8b9bb4; background: var(--bg); }
+  body { background: var(--bg); font-variant-numeric: tabular-nums; }
+  header { background: linear-gradient(180deg, #050a14, var(--bg)); padding-bottom: 12px; }
+  header h1 { font-size: 18px; font-weight: 800; letter-spacing: .2px; }
+  nav { background: var(--bg); border-bottom: 1px solid var(--line); }
+  .groups { background: var(--bg); }
+  .groups button[data-group] { --g: var(--mut); opacity: 1; font-size: 12px; font-weight: 700; letter-spacing: .6px; }
+  .groups button.active[data-group] { --g: var(--acc); background: rgba(56,189,248,0.08); }
+  .tabs button { color: var(--mut); opacity: 1; font-weight: 600; }
+  .tabs button.active { color: #fff; border-bottom-color: var(--acc); }
+  a { color: var(--acc); }
+  main { padding: 16px 14px 28px; }
+  h2 { font-size: 16px; font-weight: 800; letter-spacing: .2px; margin-bottom: 12px; }
+  label { font-size: 12.5px; font-weight: 600; color: var(--mut); letter-spacing: .2px; }
+  input, select { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 12px 11px; font-variant-numeric: tabular-nums; }
+  input:focus, select:focus { outline: none; border-color: var(--acc); box-shadow: 0 0 0 3px rgba(56,189,248,0.22); }
+  .card { background: var(--surf); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+  .card .k { color: var(--mut); font-size: 13.5px; }
+  .card .v { font-variant-numeric: tabular-nums; letter-spacing: -.01em; font-size: 20px; }
+  .neutral { color: var(--acc); }
+  .card.cardHero { background: rgba(56,189,248,0.10); border-color: rgba(56,189,248,0.55); }
+  .fblock, fieldset.leg { background: var(--surf); border-color: var(--line); border-radius: 14px; }
+  fieldset.leg legend { color: var(--acc); }
+  .fxbar { background: var(--surf); border: 1px solid var(--line); border-radius: 14px; }
+  .fxsum { color: var(--acc); }
+  .fxbar .info { color: var(--mut); }
+  .note { background: var(--surf); border-left-color: var(--acc); border-radius: 0 12px 12px 0; color: var(--mut); }
+  .btn { background: var(--acc); color: #04121f; font-weight: 800; border-radius: 14px; padding: 14px; letter-spacing: .2px; }
+  .btn:active { background: #0ea5e9; }
+  .btn.ghost { background: transparent; color: #e2e8f0; border: 1px solid var(--mut); }
+  .links a, .links button { background: var(--acc); color: #04121f; font-weight: 700; }
+  table.scen { background: var(--surf); border: 1px solid var(--line); }
+  table.scen th { background: var(--bg); }
+  table.scen th, table.scen td { border-bottom-color: var(--line); }
+  table.scen tr.beRow td { background: rgba(56,189,248,0.12); border-top-color: var(--acc) !important; border-bottom-color: var(--acc) !important; color: var(--acc); }
+  #hDist, .dist.on { color: var(--acc); }
 </style>
 </head>
 <body>
@@ -295,12 +323,13 @@
 <section id="istruzioni" class="active">
   <h2>💾 Backup dei dati</h2>
   <div class="note" style="border-left-color:#4ade80">
-    Le impostazioni della barra mercato (cambio, tasso, dividendo) restano <b>solo su questo dispositivo</b>.
+    Le impostazioni della barra mercato e i valori che inserisci nei calcolatori restano <b>solo su questo dispositivo</b>.
     Esporta un backup ogni tanto e prima di cambiare telefono; con <b>Importa</b> lo ripristini ovunque.
   </div>
   <div class="backup">
     <button class="btn" onclick="bkExport()">⬇️ Esporta backup</button>
     <button class="btn ghost" onclick="$('bkFile').click()">⬆️ Importa backup</button>
+    <button class="btn ghost" onclick="inClear()">🧹 Azzera campi salvati</button>
     <input id="bkFile" type="file" accept="application/json,.json" style="display:none" onchange="bkImport(this)" />
   </div>
   <div class="results" id="bkOut"></div>
@@ -1446,7 +1475,7 @@ function calcSigs() {
 
 
 /* ---------- Backup: esporta / importa i dati salvati sul dispositivo ---------- */
-const BK_KEYS = ["calcFxV1"];
+const BK_KEYS = ["calcFxV1", "calcInputsV1"];
 function bkExport() {
   const dati = { app: "CALCOLATORI", versione: 1, creato: new Date().toISOString(), chiavi: {} };
   BK_KEYS.forEach(function(k) { try { const v = localStorage.getItem(k); if (v !== null) dati.chiavi[k] = v; } catch (e) {} });
@@ -1476,6 +1505,26 @@ function bkImport(inp) {
   rd.readAsText(f);
   inp.value = "";
 }
+
+
+/* ---------- Campi salvati: Hedge, Scala Σ, Riacquisto, Strategia, IV, Costo restano come li hai lasciati ---------- */
+const IN_SECS = ["hedge", "sigs", "buco", "strat", "ivs", "costo"];
+function inFields() { return Array.from(document.querySelectorAll(IN_SECS.map(s => "#" + s + " input[id], #" + s + " select[id]").join(","))); }
+function inSave() {
+  const o = {}; inFields().forEach(e => { o[e.id] = e.value; }); lsSet("calcInputsV1", o);
+}
+function inRestore() {
+  const o = lsGet("calcInputsV1", null); if (!o) return;
+  inFields().forEach(e => { if (o[e.id] !== undefined && (e.tagName !== "SELECT" || Array.from(e.options).some(x => x.value === o[e.id]))) e.value = o[e.id]; });
+  if (typeof updDist === "function") updDist();
+}
+function inClear() {
+  if (!confirm("Azzerare tutti i campi salvati di Hedge, Scala Σ, Riacquisto, Strategia, IV e Costo?")) return;
+  try { localStorage.removeItem("calcInputsV1"); } catch (e) {}
+  location.reload();
+}
+inRestore();
+IN_SECS.forEach(s => { const el = $(s); el.addEventListener("input", inSave); el.addEventListener("change", inSave); });
 
 /* ---------- Avvio: ultima tab aperta + funzionamento offline ---------- */
 showTab(lsGet("calcTabV1", "istruzioni"));

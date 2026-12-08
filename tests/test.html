@@ -25,7 +25,7 @@ I dati salvati dall'app su questo dispositivo vengono messi da parte e ripristin
 {
   const rows = document.getElementById("rows");
   let ok = 0, ko = 0;
-  const KEYS = ["putTrackerV1", "bondTryV1", "bondTryLock", "calcFxV1", "calcTabV1", "calcGrpTabV1"];
+  const KEYS = ["calcFxV1", "calcInputsV1", "calcTabV1", "calcGrpTabV1"];
   const saved = {};
   KEYS.forEach(k => { try { saved[k] = localStorage.getItem(k); localStorage.removeItem(k); } catch (e) {} });
   const restore = () => KEYS.forEach(k => { try { saved[k] === null ? localStorage.removeItem(k) : localStorage.setItem(k, saved[k]); } catch (e) {} });
