@@ -104,6 +104,23 @@ I dati salvati dall'app su questo dispositivo vengono messi da parte e ripristin
       riga(w.getComputedStyle($("l1Tipo").parentElement).display === "none", "Tipo/Verso nascosti in modalità semplice", "nascosti", "ok");
       riga($("l1Tipo").value === "put" && $("l1Verso").value === "buy", "Gamba 1 = put acquistata", "put/buy", $("l1Tipo").value + "/" + $("l1Verso").value);
     });
+    prova("Beta", () => {
+      let ai = 100, ii = 20000; const righe = [], righeIt = [];
+      for (let k = 0; k < 200; k++) {
+        const rb = 0.01 * Math.sin(k * 1.7) + 0.004 * Math.cos(k * 0.9);
+        ii *= 1 + rb; ai *= 1 + 1.5 * rb;
+        righe.push(ai.toFixed(6) + " " + ii.toFixed(4));
+        righeIt.push("2025-01-" + String(k + 1).padStart(3, "0") + ";" + ai.toFixed(4).replace(".", ",") + ";" + ii.toFixed(2).replace(".", ","));
+      }
+      set({ bdTxt: righe.join("\n"), bdOrd: "old", bdX: 10000, bdUse: "" });
+      w.calcBeta(); vicino("Beta noto 1,5 (azione = 1,5 × indice)", "bdOut", "Beta (rendimenti giornalieri)", 1.5, 0.02);
+      vicino("Capitale da proteggere = X × β", "bdOut", "sull'indice", 15000, 200);
+      vicino("Rendimenti usati", "bdOut", "Rendimenti usati", 199, 0);
+      set({ bdTxt: righeIt.join("\n") }); w.calcBeta(); vicino("Formato italiano con data e ;", "bdOut", "Beta (rendimenti giornalieri)", 1.5, 0.03);
+      set({ bdTxt: righe.slice().reverse().join("\n"), bdOrd: "new" }); w.calcBeta(); vicino("Righe dal più recente", "bdOut", "Beta (rendimenti giornalieri)", 1.5, 0.02);
+      set({ bdUse: 2, bdOrd: "old", bdTxt: righe.join("\n") }); w.calcBeta(); vicino("Beta manuale 2 → capitale 20.000", "bdOut", "manuale)", 20000, 1);
+      set({ bdTxt: "1 2\n3 4" }); w.calcBeta(); riga($("bdOut").innerText.indexOf("almeno 31") >= 0, "Pochi dati → errore chiaro", "errore", "ok");
+    });
     prova("Navigazione", () => {
       w.showTab("scala"); riga(w.document.querySelector("main > section.active").id === "sigs", "Vecchia tab Scala porta a Scala Σ", "sigs", w.document.querySelector("main > section.active").id);
     });
