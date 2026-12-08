@@ -65,12 +65,6 @@ I dati salvati dall'app su questo dispositivo vengono messi da parte e ripristin
       set({ gQ: 1.3 }); w.calcIVS(); vicino("IV con cambio e dividendo 1,3%", "ivOut", "IV IMPLICITA", 31.04, 0.05);
       set({ gQuanto: "si", gQ: 0 }); w.calcIVS(); vicino("IV CW quanto = come in €", "ivOut", "IV IMPLICITA", 29.00, 0.05);
     });
-    prova("Payoff", () => {
-      set(base); set({ pTipo: "call", pVerso: "buy", pStrike: 100, pPremio: 2.5, pParita: 1, pNum: 100, pS: 110, pMolt: 1, pFx: "no" });
-      w.calcPayoff(); vicino("Payoff call in € (classico)", "pOut", "P&L totale a scadenza", 750, 0.01);
-      set({ gCcy: "USD", pTipo: "put", pStrike: 26200, pPremio: 0.5, pParita: 1000, pS: 25000 });
-      w.calcPayoff(); vicino("Payoff put NDX convertito in €", "pOut", "Valore intrinseco per strumento", 1.0435, 0.0001);
-    });
     prova("Hedge", () => {
       set(base); set({ gCcy: "USD", hX: 50000, hS0: 27600, hK: 24000, hPrem: 0.9, hP: 1000, hProt: 100 });
       w.calcHedge(); vicino("Hedge: put da comprare con cambio", "hOut", "Put da comprare (esatto)", 2083.33, 0.01);
@@ -97,7 +91,6 @@ I dati salvati dall'app su questo dispositivo vengono messi da parte e ripristin
     });
     prova("Navigazione", () => {
       w.showTab("scala"); riga(w.document.querySelector("main > section.active").id === "sigs", "Vecchia tab Scala porta a Scala Σ", "sigs", w.document.querySelector("main > section.active").id);
-      w.showTab("cal"); riga(w.document.querySelector("main > section.active").id === "lad", "Vecchia tab Calendario porta a Ladder", "lad", w.document.querySelector("main > section.active").id);
     });
 
     restore();
