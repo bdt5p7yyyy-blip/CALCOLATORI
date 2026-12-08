@@ -493,10 +493,13 @@
     <div><label for="ivScad">Data di scadenza (dal KID)</label><input id="ivScad" type="date" /></div>
     <div><label for="ivPrem">Premio per strumento — la Lettera (dal broker)</label><input id="ivPrem" type="number" inputmode="decimal" placeholder="es. 0.13" /></div>
     <div class="full"><label for="ivRef">IV di riferimento (%) — VXN per NDX, VIX per S&P (opzionale)</label><input id="ivRef" type="number" inputmode="decimal" placeholder="es. 24" />
-      <div style="margin-top:8px;font-size:13px;display:flex;gap:14px;flex-wrap:wrap">
-        <a href="https://www.google.com/finance/quote/VXN:INDEXCBOE" target="_blank" rel="noopener">VXN live ↗</a>
-        <a href="https://www.google.com/finance/quote/VIX:INDEXCBOE" target="_blank" rel="noopener">VIX live ↗</a>
-        <a href="https://www.google.com/finance/quote/NDX:INDEXNASDAQ" target="_blank" rel="noopener">NDX live ↗</a>
+      <div style="margin-top:8px;font-size:13px;display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center">
+        <span style="color:var(--mut)">Volatilità:</span>
+        <a href="https://www.google.com/finance/quote/VXN:INDEXCBOE" target="_blank" rel="noopener">VXN ↗</a>
+        <a href="https://www.google.com/finance/quote/VIX:INDEXCBOE" target="_blank" rel="noopener">VIX ↗</a>
+        <span style="color:var(--mut);margin-left:6px">Indici:</span>
+        <a href="https://www.google.com/finance/quote/NDX:INDEXNASDAQ" target="_blank" rel="noopener" style="color:#fbbf24;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;letter-spacing:.3px">NDX ↗</a>
+        <a href="https://www.google.com/finance/quote/.INX:INDEXSP" target="_blank" rel="noopener" style="color:#fbbf24;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;letter-spacing:.3px">S&amp;P 500 ↗</a>
       </div></div>
   </div>
   <button class="btn" onclick="calcIVS()">Estrai la IV</button>
